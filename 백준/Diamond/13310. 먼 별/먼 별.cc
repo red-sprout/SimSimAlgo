@@ -13,57 +13,42 @@ constexpr int INF = 0x3f3f3f3f;
 constexpr ll LINF = 0x3f3f3f3f3f3f3f3fLL;
 constexpr int MOD = 1'000'000'007;
 
-struct Point {
-    ll x, y;
-
-    Point(ll _x, ll _y) : x(_x), y(_y) {
-    }
-
-    bool operator<(const Point &p) const {
-        return tie(x, y) < tie(p.x, p.y);
-    }
-
-    bool operator==(const Point &p) const {
-        return x == p.x && y == p.y;
-    }
-};
-
 int n, tt;
 vector<array<ll, 4> > stars;
-vector<Point> p;
+vector<pll> p;
 
-ll cross(const Point &a, const Point &b, const Point &c) {
-    return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+ll cross(const pll &a, const pll &b, const pll &c) {
+    return (b.first - a.first) * (c.second - a.second) - (b.second - a.second) * (c.first - a.first);
 }
 
-ll dist2(const Point &a, const Point &b) {
-    ll dx = a.x - b.x;
-    ll dy = a.y - b.y;
+ll dist2(const pll &a, const pll &b) {
+    ll dx = a.first - b.first;
+    ll dy = a.second - b.second;
     return dx * dx + dy * dy;
 }
 
-vector<Point> convex_hull() {
+vector<pll> convex_hull() {
     sort(p.begin(), p.end());
     p.erase(unique(p.begin(), p.end()), p.end());
     if (p.size() <= 1) return p;
 
-    vector<Point> lo, up;
-    auto append = [](vector<Point> &h, const Point &q) {
-        while (h.size() >= 2 && cross(h[h.size() - 2], h.back(), q) <= 0) h.pop_back();
-        h.push_back(q);
-    };
+    vector<pll> h;
+    for (const pll &a: p) {
+        while (h.size() >= 2 && cross(h[h.size() - 2], h.back(), a) <= 0) h.pop_back();
+        h.push_back(a);
+    }
 
-    for (const Point &q: p) append(lo, q);
-    for (auto it = p.rbegin(); it != p.rend(); ++it) append(up, *it);
+    int k = h.size();
+    for (int i = p.size() - 2; i >= 0; --i) {
+        while (h.size() > k && cross(h[h.size() - 2], h.back(), p[i]) <= 0) h.pop_back();
+        h.push_back(p[i]);
+    }
 
-    lo.pop_back();
-    up.pop_back();
-    lo.insert(lo.end(), up.begin(), up.end());
-    return lo;
+    h.pop_back();
+    return h;
 }
 
-ll rotating_calipers(const vector<Point> &p) {
-    vector<Point> hull = convex_hull();
+ll rotating_calipers(const vector<pll> &hull) {
     int n = hull.size();
     if (n == 1) return 0;
     if (n == 2) return dist2(hull[0], hull[1]);
@@ -93,8 +78,7 @@ ll f(ll t) {
     for (auto [x, y, dx, dy]: stars) {
         p.emplace_back(x + t * dx, y + t * dy);
     }
-    vector<Point> c = convex_hull();
-    return rotating_calipers(p);
+    return rotating_calipers(convex_hull());
 }
 
 int main() {
