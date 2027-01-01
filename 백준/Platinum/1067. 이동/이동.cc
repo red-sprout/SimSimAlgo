@@ -16,32 +16,39 @@ constexpr int MOD = 1'000'000'007;
 using cd = complex<double>;
 double PI = acos(-1);
 
+vector<int> bit_reverse(int n) {
+    vector<int> ret(n);
+    for (int i = 1; i < n; ++i) {
+        ret[i] = (ret[i >> 1] >> 1) | ((i & 1) * (n >> 1));
+    }
+    return ret;
+}
+
 void fft(vector<cd> &a, bool inv) {
     int n = a.size();
-    if (n <= 1) return;
-
-    int half = n >> 1;
-    vector<cd> even(half), odd(half);
-    for (int i = 0; i < half; ++i) {
-        even[i] = a[i << 1];
-        odd[i] = a[i << 1 | 1];
+    vector<int> rev = bit_reverse(n);
+    for (int i = 0; i < n; ++i) {
+        if (i < rev[i]) swap(a[i], a[rev[i]]);
     }
 
-    fft(even, inv);
-    fft(odd, inv);
-
-    double theta = 2 * PI / n * (inv ? 1 : -1);
-    cd wn(cos(theta), sin(theta)), w(1, 0);
-    for (int i = 0; i < half; ++i) {
-        cd u = even[i];
-        cd v = w * odd[i];
-        a[i] = u + v;
-        a[i + half] = u - v;
-        if (inv) {
-            a[i] /= 2;
-            a[i + half] /= 2;
+    for (int len = 2; len <= n; len <<= 1) {
+        int half = len >> 1;
+        double theta = 2 * PI / len * (inv ? 1 : -1);
+        cd wn(cos(theta), sin(theta));
+        for (int i = 0; i < n; i += len) {
+            cd w(1, 0);
+            for (int j = 0; j < half; ++j) {
+                cd u = a[i + j];
+                cd v = w * a[i + j + half];
+                a[i + j] = u + v;
+                a[i + j + half] = u - v;
+                w *= wn;
+            }
         }
-        w *= wn;
+    }
+
+    if (inv) {
+        for (auto &i: a) i /= n;
     }
 }
 
