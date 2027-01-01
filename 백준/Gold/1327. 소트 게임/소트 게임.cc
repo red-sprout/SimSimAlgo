@@ -15,7 +15,7 @@ constexpr ll LINF = 0x3f3f3f3f3f3f3f3fLL;
 constexpr int MOD = 1'000'000'007;
 
 int n, k;
-unordered_set<string> vis;
+set<string> vis;
 
 int bfs(string s, string t) {
     queue<pis> q;
